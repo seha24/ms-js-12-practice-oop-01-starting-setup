@@ -9,6 +9,7 @@ class ProjectItem {
   }
 
   connectMoreInfoButton() {}
+
   connectSwitchButton() {
     const projectItemElement = document.getElementById(this.id);
     const switchBtn = projectItemElement.querySelector('button:last-of-type');
@@ -40,13 +41,8 @@ class ProjectList {
   }
 
   switchProject(projectId) {
-    /*
-    // const projectindex = this.projects.findIndex((p) => p.id === projectId);
-    // this.projects.splice(projectindex, 1);
-    */
-
     this.switchHandler(this.projects.find((p) => p.id === projectId));
-    const projects = this.projects.filter((p) => p.id !== projectId);
+    this.projects = this.projects.filter((p) => p.id !== projectId);
   }
 }
 
