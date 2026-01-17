@@ -13,8 +13,18 @@ class DOMHelper {
 }
 
 class ToolTip {
-  show() {
-    console.log('Tooltip...');
+  detach = () => {
+    // this.element.parentElement.removeChild(this.element);
+    this.element.remove();
+  };
+
+  attach() {
+    const toolTipElement = document.createElement('div');
+    toolTipElement.className = 'card';
+    toolTipElement.textContent = 'DUMMY';
+    toolTipElement.addEventListener('click', this.detach);
+    this.element = toolTipElement;
+    document.body.append(toolTipElement);
   }
 }
 
@@ -28,7 +38,7 @@ class ProjectItem {
 
   showMoreInfoHandler() {
     const toolTip = new ToolTip();
-    toolTip.show();
+    toolTip.attach();
   }
 
   connectMoreInfoButton() {
