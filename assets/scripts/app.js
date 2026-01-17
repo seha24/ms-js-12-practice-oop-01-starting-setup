@@ -12,7 +12,11 @@ class DOMHelper {
   }
 }
 
-class ToolTip {}
+class ToolTip {
+  show() {
+    console.log('Tooltip...');
+  }
+}
 
 class ProjectItem {
   constructor(id, updateProjectListsFunction, type) {
@@ -22,13 +26,23 @@ class ProjectItem {
     this.connectSwitchButton(type);
   }
 
-  connectMoreInfoButton() {}
+  showMoreInfoHandler() {
+    const toolTip = new ToolTip();
+    toolTip.show();
+  }
+
+  connectMoreInfoButton() {
+    const projectItemElement = document.getElementById(this.id);
+    let moreInfoBtn = projectItemElement.querySelector('button:first-of-type');
+    moreInfoBtn.addEventListener('click', this.showMoreInfoHandler);
+  }
 
   connectSwitchButton(type) {
     const projectItemElement = document.getElementById(this.id);
+
     let switchBtn = projectItemElement.querySelector('button:last-of-type');
 
-    switchBtn = DOMHelper.clearEventListeners(switchBtn);
+    switchBtn = DOMHelper.clearEventListeners(switchBtn); // Important  --> to ditch the EventListener
     switchBtn.textContent = type === 'active' ? 'Finish' : 'Activate';
 
     switchBtn.addEventListener('click', this.updateProjectListsHandler.bind(null, this.id));
