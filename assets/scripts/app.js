@@ -12,23 +12,54 @@ class DOMHelper {
   }
 }
 
-class ToolTip {
-  detach = () => {
-    // this.element.parentElement.removeChild(this.element);
-    this.element.remove();
-  };
+class Component {
+  constructor(hostElementId, insertBefore = false) {
+    if (hostElementId) {
+      this.hostElementId = document.getElementById(hostElementId);
+    } else {
+      this.hostElementId = document.body;
+    }
+    this.insertBefore = insertBefore;
+  }
+
+  detach() {
+    if (this.element) {
+      this.element.remove();
+      // this.element.parentElement.removeChild(this.element);
+    }
+  }
 
   attach() {
+    this.hostElementId.insertAdjacentElement(this.insertBefore ? 'afterbegin' : 'beforeend', this.element);
+  }
+}
+
+class ToolTip extends Component {
+  constructor(closeNotifierFunction) {
+    super();
+    // super('active-projects');
+    // super('active-projects', true);
+    this.closeNotifier = closeNotifierFunction;
+    this.create();
+  }
+
+  closeToolTip = () => {
+    this.detach();
+    this.closeNotifier();
+  };
+
+  create() {
     const toolTipElement = document.createElement('div');
     toolTipElement.className = 'card';
     toolTipElement.textContent = 'DUMMY';
-    toolTipElement.addEventListener('click', this.detach);
+    toolTipElement.addEventListener('click', this.closeToolTip);
     this.element = toolTipElement;
-    document.body.append(toolTipElement);
   }
 }
 
 class ProjectItem {
+  hasActiveTooltip = false;
+
   constructor(id, updateProjectListsFunction, type) {
     this.id = id;
     this.updateProjectListsHandler = updateProjectListsFunction;
@@ -37,8 +68,14 @@ class ProjectItem {
   }
 
   showMoreInfoHandler() {
-    const toolTip = new ToolTip();
+    if (this.hasActiveTooltip) {
+      return;
+    }
+    const toolTip = new ToolTip(() => {
+      this.hasActiveTooltip = false;
+    });
     toolTip.attach();
+    this.hasActiveTooltip = true;
   }
 
   connectMoreInfoButton() {
